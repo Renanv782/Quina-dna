@@ -1,0 +1,32 @@
+{
+  "name": "Gerador Quina DNA",
+  "short_name": "Quina DNA",
+  "lang": "pt-BR",
+  "description": "Gerador de jogos da Quina por soma exata, DNA histórico e tendências recentes.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2b1883",
+  "theme_color": "#2b1883",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
