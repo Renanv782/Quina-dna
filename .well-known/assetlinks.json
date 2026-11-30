@@ -1,1 +1,8 @@
-
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.renanv782.twa",
+        "sha256_cert_fingerprints": ["12:A2:93:DE:D4:C0:72:DE:57:4F:63:61:45:27:D0:13:33:99:3D:54:17:29:70:F6:1A:7B:2C:BD:7E:2E:5E:3C"]
+      }
+    }]
