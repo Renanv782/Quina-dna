@@ -1,0 +1,9 @@
+[
+ {"cfg":{}, "pesos":{}},
+ {"cfg":{"soma":180}, "pesos":{}},
+ {"cfg":{"soma":220,"recMin":3,"qtd":50}, "pesos":{}},
+ {"cfg":{"qtd":50}, "pesos":{"pesoHist":70,"pesoRec":30,"hInd":30,"hPar":20,"hEst":20,"rInd":10,"rPar":10,"rEst":10}},
+ {"cfg":{"nHist":20,"nRec":50,"qtd":30}, "pesos":{}},
+ {"cfg":{"soma":150,"nHist":5,"recMin":1,"qtd":40}, "pesos":{}},
+ {"cfg":{"soma":250,"nHist":15,"recMin":4,"nRec":10,"qtd":25}, "pesos":{"pesoHist":50,"pesoRec":50,"hInd":0,"hPar":25,"hEst":25,"rInd":25,"rPar":0,"rEst":25}}
+]
