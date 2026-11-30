@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2b1883">
+<title>Gerador Quina DNA</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+/* VOICE: ferramenta de trabalho, precisa e transparente — números primeiro, sem enfeite.
+   IDEA: o volante e as bolas numeradas do sorteio; cada jogo aparece como uma fileira de bolas.
+   PICTURE: a lista de jogos classificados (bolas + pontuação) é o centro da tela.
+   COLOUR and TYPE: violeta da Quina em campo chapado no topo, branco, lilás claro de apoio, coral só para erro; fonte do sistema.
+   LAYOUT: barra de abas rolável; uma coluna no celular, duas colunas acima de 900px onde couber. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120c2b);--ink:light-dark(#17122e,#ece9fb);--soft:light-dark(#f2effd,#1d1640);--line:light-dark(#dcd6f5,#30285c);--muted:light-dark(#5d5780,#a9a3cc);--vio:#2b1883;--vio2:light-dark(#4b33c9,#9d8cff);--ok:light-dark(#11795a,#58d3a6);--bad:light-dark(#c2361f,#ff8a73);--warn:light-dark(#8a5a00,#ffc861);--warnbg:light-dark(#fff6df,#2c2210);--badbg:light-dark(#ffece8,#33150f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;overflow-x:clip}
+header{background:var(--vio);color:#fff;padding:18px max(4vw,16px) 0}
+header h1{font-size:clamp(24px,5vw,34px);line-height:1.08;margin:0 0 4px;text-wrap:balance}
+header p{margin:0 0 12px;color:#d9d2ff;font-size:14px;max-width:70ch}
+.datab{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;color:#e9e5ff;padding-bottom:12px}
+.datab b{color:#fff}
+nav{position:sticky;top:0;z-index:5;background:var(--vio);display:flex;overflow-x:auto;gap:4px;padding:0 max(4vw,12px);scrollbar-width:none}
+nav button{flex:none;background:none;border:0;color:#cfc7ff;font:600 15px system-ui,sans-serif;padding:12px 12px 10px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{color:#fff;border-bottom-color:#fff}
+main{max-width:1240px;margin:0 auto;padding:16px max(4vw,14px) 60px}
+section[hidden]{display:none}
+h2{font-size:22px;line-height:1.15;margin:22px 0 8px}h3{font-size:17px;margin:18px 0 6px}
+.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;gap:16px}@media(min-width:900px){.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 14px}
+legend{font-weight:700;padding:0 6px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+input[type=number],select{font:16px system-ui,sans-serif;padding:9px 10px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--vio2);outline-offset:2px}
+.sum{font-size:13px;margin-top:8px}.sum.ok{color:var(--ok)}.sum.bad{color:var(--bad)}
+.btn{font:600 16px system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--vio2);color:#fff;cursor:pointer}
+:root .btn{background:light-dark(#4b33c9,#7a66ff)}
+.btn.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{border-radius:10px;padding:10px 14px;margin:8px 0;font-size:15px;white-space:pre-line}
+.msg.err{background:var(--badbg);color:var(--bad)}.msg.warn{background:var(--warnbg);color:var(--warn)}.msg.info{background:var(--soft)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 10px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ball{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--vio);color:#fff;font:700 15px system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.ball.sm{width:26px;height:26px;font-size:12px}
+.balls{display:flex;gap:6px;flex-wrap:wrap}
+.jogos{display:grid;gap:10px}
+.jogo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%}
+.jogo:hover{border-color:var(--vio2)}
+.pos{font:700 20px system-ui,sans-serif;color:var(--muted);width:2.2em}
+.score{text-align:right}.score b{font-size:24px;font-variant-numeric:tabular-nums}.score small{display:block;color:var(--muted);font-size:12px;white-space:nowrap}
+.chips{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:12px;background:var(--soft);border-radius:999px;padding:2px 8px;color:var(--muted);white-space:nowrap}
+@media(max-width:520px){.jogo{grid-template-columns:auto minmax(0,1fr)}.score{grid-column:1/-1;text-align:left;display:flex;gap:14px;align-items:baseline}.chips{grid-column:1/-1}.ball{width:30px;height:30px;font-size:14px}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.kpi{background:var(--soft);border-radius:10px;padding:10px 14px}.kpi span{display:block;font-size:13px;color:var(--muted)}.kpi b{font-size:clamp(20px,4vw,26px);font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:var(--vio2)}
+details{margin:6px 0}summary{cursor:pointer;font-weight:600;min-height:32px}
+textarea{width:100%;min-height:180px;font:13px ui-monospace,monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+#busy{position:fixed;inset:auto 16px 16px auto;background:var(--vio);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;display:none;z-index:9}
+footer{font-size:13px;color:var(--muted);padding:0 max(4vw,14px) 30px;max-width:1240px;margin:0 auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.jogo{transition:border-color .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <h1>Gerador da Quina · DNA + tendências</h1>
+  <p>Soma exata, filtros do DNA histórico e pontuação híbrida 0–100. A Quina é aleatória: o método organiza padrões, mas não aumenta a chance de ganhar.</p>
+  <div class="datab" id="datab">Carregando histórico…</div>
+</header>
+<nav role="tablist" id="tabs">
+  <button role="tab" data-tab="cfg" aria-selected="true">Configurar</button>
+  <button role="tab" data-tab="jogos" aria-selected="false">Jogos</button>
+  <button role="tab" data-tab="exp" aria-selected="false">Explicação</button>
+  <button role="tab" data-tab="dna" aria-selected="false">DNA histórico</button>
+  <button role="tab" data-tab="rec" aria-selected="false">Recentes</button>
+  <button role="tab" data-tab="rel" aria-selected="false">Relatório</button>
+</nav>
+<main>
+  <div id="msgs"></div>
+
+  <section id="tab-cfg">
+    <h2>Configurações</h2>
+    <form id="form" autocomplete="off">
+      <fieldset><legend>Análise</legend>
+        <div class="fields">
+          <label>Soma desejada<input type="number" id="soma" min="15" max="390" step="1" inputmode="numeric"></label>
+          <label>Concursos históricos<input type="number" id="nHist" min="1" step="1" inputmode="numeric"></label>
+          <label>Concursos recentes<input type="number" id="nRec" min="1" step="1" inputmode="numeric"></label>
+          <label>Recorrência mínima<input type="number" id="recMin" min="1" step="1" inputmode="numeric"></label>
+          <label>Quantidade de jogos<input type="number" id="qtd" min="1" step="1" inputmode="numeric"></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Pesos gerais (%)</legend>
+        <div class="fields">
+          <label>Histórico<input type="number" id="pesoHist" min="0" max="100" step="any" inputmode="decimal"></label>
+          <label>Recente<input type="number" id="pesoRec" min="0" max="100" step="any" inputmode="decimal"></label>
+        </div><div class="sum" id="sumG"></div>
+      </fieldset>
+      <div class="grid g2">
+        <fieldset><legend>Pesos internos — histórico</legend>
+          <div class="fields">
+            <label>Frequência individual<input type="number" id="hInd" min="0" step="any" inputmode="decimal"></label>
+            <label>Frequência dos pares<input type="number" id="hPar" min="0" step="any" inputmode="decimal"></label>
+            <label>Compat. estrutural<input type="number" id="hEst" min="0" step="any" inputmode="decimal"></label>
+          </div><div class="sum" id="sumH"></div>
+        </fieldset>
+        <fieldset><legend>Pesos internos — recente</legend>
+          <div class="fields">
+            <label>Frequência individual<input type="number" id="rInd" min="0" step="any" inputmode="decimal"></label>
+            <label>Frequência dos pares<input type="number" id="rPar" min="0" step="any" inputmode="decimal"></label>
+            <label>Compat. estrutural<input type="number" id="rEst" min="0" step="any" inputmode="decimal"></label>
+          </div><div class="sum" id="sumR"></div>
+        </fieldset>
+      </div>
+      <div class="row">
+        <button class="btn" type="submit">Executar análise e gerar jogos</button>
+        <button class="btn sec" type="button" id="reset">Restaurar valores iniciais</button>
+      </div>
+      <p class="muted">Regras fixas da Quina: 5 dezenas entre 01 e 80. Depois da primeira execução, cada alteração recalcula na hora.</p>
+    </form>
+    <h2>Arquivo de resultados</h2>
+    <div class="row">
+      <label class="btn sec" style="flex-direction:row;color:inherit">Carregar JSON atualizado<input type="file" id="file" accept=".json,application/json" hidden></label>
+      <button class="btn sec" type="button" id="embutido">Usar histórico embutido</button>
+    </div>
+    <p class="muted">O JSON carregado fica salvo neste aparelho e é usado nas próximas aberturas. Formato: lista de objetos com <code>concurso</code>, <code>data</code> (dd/mm/aaaa) e <code>dezenas</code>.</p>
+    <div id="problemas"></div>
+  </section>
+
+  <section id="tab-jogos" hidden></section>
+  <section id="tab-exp" hidden></section>
+  <section id="tab-dna" hidden></section>
+  <section id="tab-rec" hidden></section>
+  <section id="tab-rel" hidden></section>
+</main>
+<footer>Cálculos feitos no próprio aparelho, a partir do arquivo de resultados. Nenhum dado é enviado.</footer>
+<div id="busy">Calculando…</div>
+<script>/*CORE*/</script>
+<script>/*DATA*/</script>
+<script>/*UI*/</script>
+</body>
+</html>
